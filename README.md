@@ -2,11 +2,24 @@
 
 ![Network architecture](diagram/network-architecture.svg)
 
-> **Interactive version:** open [`diagram/index.html`](diagram/index.html) (or the GitHub Pages link) to hover devices and simulate an ISP / tunnel failure.
+> **Interactive version:** open [`diagram/index.html`](diagram/index.html) (download, or via GitHub Pages) to hover devices and click **Fail ISP-A/B/C** - the inter-site traffic visibly re-routes to the next healthy tunnel.
 
 A sanitized reference design of a two-office network I build and operate as a Sr. System & Network Administrator: a head office (SITE-1) and a branch (SITE-2), each with **three ISP uplinks**, connected by **three redundant IPsec tunnels** that FortiGate **SD-WAN** steers by link quality.
 
 > ⚠️ **Lab / template repository.** All names, IPs and keys are placeholders (RFC1918 LAN, RFC5737 documentation WAN ranges). No employer or client configuration, credentials or data is included. Configs are written for FortiOS 7.2/7.4 and should be reviewed and tested in a lab before production use.
+
+## Live traffic flows (animated in the diagram)
+
+| Colour | Flow | Path / control |
+|---|---|---|
+| 🟢 Green | SITE-2 user → DC-01 (AD auth, DNS) | User VLAN → FW-SITE2 → IPsec **T1** → FW-SITE1 → server VLAN (moves to T2/T3 on failure) |
+| 🟣 Purple | User → application server | VLAN 20 → FortiGate inter-VLAN policy (IPS/AV) → VLAN 10 |
+| 🔵 Blue | Users → internet | VLAN 20 → FortiGate (web filter, SSL inspection) → ISP-A |
+| 🟠 Orange | Guest Wi-Fi → internet | VLAN 60 → FortiGate → ISP-B only |
+| 🔴 Red | Guest → internal LAN | **Denied** by explicit policy at the FortiGate |
+| 🟡 Amber | CCTV cameras → NVR | Stays inside isolated VLAN 40 |
+| 🩷 Pink | IP phones → IP-PBX | Voice VLAN 30 with QoS |
+| 🟨 Yellow | Biometric device → attendance server | VLAN 40 → VLAN 10, single allowed service |
 
 ## What this shows
 
@@ -55,9 +68,9 @@ A sanitized reference design of a two-office network I build and operate as a Sr
 
 ```
 diagram/
-  network-architecture.svg   animated diagram (renders on GitHub)
+  network-architecture.svg   animated diagram with live packet flows (renders on GitHub)
   network-architecture.png   static image for slides / documents
-  index.html                 interactive page with failover simulator
+  index.html                 interactive page with ISP / tunnel failover simulator
 configs/
   fw-site1-ipsec-sdwan.conf  FortiOS CLI template for SITE-1
   fw-site2-ipsec-sdwan.conf  mirrored template for SITE-2
